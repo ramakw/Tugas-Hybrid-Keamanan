@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StegoVault — Hybrid Kriptografi & Steganografi</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2L2 7v7c0 5.5 4.5 10 10 10s10-4.5 10-10V7L12 2zm0 2.2l7.5 3.9v6.9c0 4.1-3.4 7.5-7.5 7.5s-7.5-3.4-7.5-7.5V8.1L12 4.2zm-1 5.8v2h-2v2h2v4h2v-4h2v-2h-2v-2h-2z"/>
+    </svg>
+  </div>
+  <div>
+    <div class="logo-text">StegoVault</div>
+    <div class="logo-sub">Hybrid Kriptografi & Steganografi</div>
+  </div>
+  <div class="version">v1.0</div>
+  <div class="conn-dot" id="connDot"></div>
+</header>
+
+<div class="container">
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="vigenere" onclick="switchTab('vigenere', this)">
+      <span class="tab-icon">🔑</span> Vigenere Cipher
+    </button>
+    <button class="tab-btn" data-tab="stego-embed" onclick="switchTab('stego-embed', this)">
+      <span class="tab-icon">🖼️</span> Embed
+    </button>
+    <button class="tab-btn" data-tab="stego-extract" onclick="switchTab('stego-extract', this)">
+      <span class="tab-icon">📄</span> Extract
+    </button>
+    <button class="tab-btn" data-tab="stego-check" onclick="switchTab('stego-check', this)">
+      <span class="tab-icon">🔎</span> Analysis
+    </button>
+  </div>
+
+  <!-- ===== TAB 1: VIGENERE ===== -->
+  <div class="panel active" id="tab-vigenere">
+    <div class="section-header">
+      <span class="section-badge badge-gray">Kriptografi</span>
+      <span class="section-title">Vigenere Cipher</span>
+    </div>
+
+    <div class="mode-selector">
+      <div class="mode-card selected-enc" id="modeEnc" onclick="setMode('enc')">
+        <div class="mode-icon">🔐</div>
+        <div class="mode-title">Enkripsi</div>
+        <div class="mode-sub">Plaintext → Ciphertext</div>
+      </div>
+      <div class="mode-card" id="modeDec" onclick="setMode('dec')">
+        <div class="mode-icon">🔓</div>
+        <div class="mode-title">Dekripsi</div>
+        <div class="mode-sub">Ciphertext → Plaintext</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="dot dot-gray"></span> Input</div>
+          <div class="form-row">
+            <label id="inputLabel">Plaintext</label>
+            <textarea id="vigInput" placeholder="Masukkan teks di sini..." rows="4"></textarea>
+          </div>
+          <div class="form-row input-key">
+            <label>Kunci Vigenere</label>
+            <input type="text" id="vigKey" placeholder="Contoh: SECRET" />
+          </div>
+          <button class="btn btn-primary" id="vigBtn" onclick="runVigenere()">
+            <span class="spinner" id="vigSpinner"></span>
+            <span id="vigBtnText">🔐 Enkripsi</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="dot dot-green"></span> Output</div>
+          <div id="vigResult" style="min-height:120px; display:flex; align-items:center; justify-content:center;">
+            <span style="font-size:0.8rem; color: var(--text3); font-family: var(--mono);">— hasil akan muncul di sini —</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 1rem;">
+          <div class="card-title"><span class="dot dot-gray"></span> Cara Kerja Vigenere</div>
+          <div class="process-steps">
+            <div class="step-item">
+              <div class="step-dot done"></div>
+              <div class="step-text"><strong>Polyalphabetic Substitution</strong> — setiap karakter digeser berdasarkan kunci</div>
+            </div>
+            <div class="step-item">
+              <div class="step-dot done"></div>
+              <div class="step-text"><strong>Shift = ord(key[i]) - ord('A')</strong></div>
+            </div>
+            <div class="step-item">
+              <div class="step-dot done"></div>
+              <div class="step-text"><strong>C = (P + K) mod 26</strong> — enkripsi</div>
+            </div>
+            <div class="step-item">
+              <div class="step-dot done"></div>
+              <div class="step-text"><strong>P = (C - K + 26) mod 26</strong> — dekripsi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 2: EMBED ===== -->
+<div class="panel" id="tab-stego-embed">
+  <div class="section-header">
+    <span class="section-badge badge-green">Steganografi</span>
+    <span class="section-title">Embed — Enkripsi & Sembunyikan Pesan</span>
+  </div>
+
+  <div class="grid-2 uneven">
+    <!-- LEFT COLUMN: INPUTS -->
+    <div class="flex-col">
+      <!-- 1. Upload Section (Sekarang di paling atas) -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="card-title"><span class="dot dot-green"></span> Upload Gambar Cover</div>
+        <div class="upload-zone" id="embedUploadZone">
+          <input type="file" id="embedImageFile" accept="image/*" onchange="previewImage('embedImageFile','embedPreview','embedUploadZone')" />
+          <div class="upload-icon">🖼️</div>
+          <div class="upload-text">Klik atau drag gambar ke sini</div>
+          <div class="upload-sub">PNG, JPG, BMP — Resolusi besar = Kapasitas besar</div>
+          <img class="upload-preview" id="embedPreview" />
+        </div>
+      </div>
+
+      <!-- 2. Message & Key Section -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="card-title"><span class="dot dot-green"></span> Pesan & Kunci</div>
+        <div class="form-row">
+          <label>Plaintext (Pesan Rahasia)</label>
+          <textarea id="embedPlain" placeholder="Masukkan pesan rahasia..." rows="3"></textarea>
+        </div>
+        <div class="form-row input-key">
+          <label>Kunci Vigenere</label>
+          <input type="text" id="embedKey" placeholder="Contoh: RAHASIA" />
+        </div>
+      </div>
+
+      <!-- 3. Action Button -->
+      <button class="btn btn-primary" id="embedBtn" onclick="runEmbed()">
+        <span class="spinner" id="embedSpinner"></span>
+        <span id="embedBtnText">🔐 Enkripsi & Sembunyikan</span>
+      </button>
+
+      <div class="alert alert-error" id="embedAlert">
+        <span>⚠</span> <span id="embedAlertMsg"></span>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: PROCESS & RESULTS -->
+    <div>
+      <!-- Process Steps -->
+      <div class="card" style="margin-bottom: 1.25rem;">
+        <div class="card-title"><span class="dot dot-gray"></span> Alur Proses</div>
+        <div class="process-steps" id="embedSteps">
+          <div class="step-item"><div class="step-dot pending" id="es1"></div><div class="step-text"><strong>Input validasi</strong> — pesan & gambar</div></div>
+          <div class="step-item"><div class="step-dot pending" id="es2"></div><div class="step-text"><strong>Vigenere Encrypt</strong> — format blok 5-5</div></div>
+          <div class="step-item"><div class="step-dot pending" id="es3"></div><div class="step-text"><strong>Konversi Binary</strong> — ciphertext → bits</div></div>
+          <div class="step-item"><div class="step-dot pending" id="es4"></div><div class="step-text"><strong>Susun Payload</strong> — HEADER+LENGTH+CHECKSUM+DATA</div></div>
+          <div class="step-item"><div class="step-dot pending" id="es5"></div><div class="step-text"><strong>Cek Kapasitas</strong> — RDH histogram</div></div>
+          <div class="step-item"><div class="step-dot pending" id="es6"></div><div class="step-text"><strong>RDH Embed</strong> — histogram shifting</div></div>
+          <div class="step-item"><div class="step-dot pending" id="es7"></div><div class="step-text"><strong>Hitung PSNR & SSIM</strong></div></div>
+        </div>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="result-panel" id="embedResult">
+        <div class="card-title" style="margin-bottom:0.75rem;">
+          <span class="dot dot-green"></span> Hasil Embed
+          <span id="embedStatusBadge" style="margin-left:auto;"></span>
+        </div>
+        
+        <div class="result-row">
+          <span class="result-label">Status</span>
+          <span class="result-value" id="r-embed-status">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Ciphertext (Block)</span>
+          <span class="result-value" id="r-embed-cipher" style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family: var(--mono);">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Peak Pixel</span>
+          <span class="result-value" id="r-embed-peak">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Bits Embedded</span>
+          <span class="result-value" id="r-embed-bits">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Timestamp</span>
+          <span class="result-value" id="r-embed-ts" style="font-size:0.72rem;">—</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Waktu Proses</span>
+          <span class="result-value good" id="r-embed-dur">—</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">PSNR</div>
+            <div class="metric-value" id="r-psnr">—</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">SSIM</div>
+            <div class="metric-value purple" id="r-ssim">—</div>
+          </div>
+        </div>
+
+        <div class="stego-output" id="stegoOutput">
+          <img id="stegoImage" src="" alt="Stego Image" />
+          <button class="download-btn" id="downloadBtn" onclick="downloadStego()">
+            ⬇ Download Stego Image
+          </button>
+          <div class="peak-hint" id="peakHint" style="margin-top: 10px; color: var(--accent); font-weight: bold;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- ===== TAB 3: EXTRACT ===== -->
+  <div class="panel" id="tab-stego-extract">
+    <div class="section-header">
+      <span class="section-badge badge-purple">Steganografi</span>
+      <span class="section-title">Extract — Ungkap & Dekripsi Pesan</span>
+    </div>
+
+    <div class="grid-2 uneven">
+      <!-- LEFT: INPUT -->
+      <div>
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <div class="card-title"><span class="dot dot-purple"></span> Upload Stego Image</div>
+          <div class="upload-zone" id="extractUploadZone">
+            <input type="file" id="extractImageFile" accept="image/*" onchange="previewImage('extractImageFile','extractPreview','extractUploadZone')" />
+            <div class="upload-icon">📄</div>
+            <div class="upload-text">Upload gambar stego</div>
+            <div class="upload-sub">Gambar yang mengandung pesan tersembunyi</div>
+            <img class="upload-preview" id="extractPreview" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="dot dot-purple"></span> Kunci Dekripsi</div>
+          <div class="form-row input-key">
+            <label>Kunci Vigenere</label>
+            <input type="text" id="extractKey" placeholder="Masukkan kunci yang sama saat embed" />
+          </div>
+          <div class="form-row">
+            <label>Peak Pixel (opsional — kosongkan untuk auto-detect)</label>
+            <input type="text" id="extractPeak" placeholder="Contoh: 127 (lihat info saat embed)" />
+            <div class="peak-hint">* Jika kosong, sistem akan auto-detect (lebih lambat)</div>
+          </div>
+        </div>
+
+        <button class="btn btn-purple" id="extractBtn" onclick="runExtract()">
+          <span class="spinner" id="extractSpinner" style="border-top-color:#fff;"></span>
+          <span id="extractBtnText">🔍 Extract & Dekripsi</span>
+        </button>
+
+        <div class="alert alert-error" id="extractAlert">
+          <span>⚠</span> <span id="extractAlertMsg"></span>
+        </div>
+      </div>
+
+      <!-- RIGHT: STEPS + RESULT -->
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="dot dot-gray"></span> Alur Proses</div>
+          <div class="process-steps" id="extractSteps">
+            <div class="step-item"><div class="step-dot pending" id="xs1"></div><div class="step-text"><strong>Upload stego image</strong></div></div>
+            <div class="step-item"><div class="step-dot pending" id="xs2"></div><div class="step-text"><strong>RDH Extract</strong> — ambil bit data</div></div>
+            <div class="step-item"><div class="step-dot pending" id="xs3"></div><div class="step-text"><strong>Cek Header</strong> — validasi "STEG"</div></div>
+            <div class="step-item"><div class="step-dot pending" id="xs4"></div><div class="step-text"><strong>Validasi Checksum</strong> — integritas data</div></div>
+            <div class="step-item"><div class="step-dot pending" id="xs5"></div><div class="step-text"><strong>Vigenere Decrypt</strong> — ciphertext → plaintext</div></div>
+          </div>
+        </div>
+
+        <div class="result-panel" id="extractResult">
+          <div class="card-title" style="margin-bottom:0.75rem;">
+            <span class="dot dot-purple"></span> Hasil Extract
+            <span id="extractStatusBadge" style="margin-left:auto;"></span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Status</span>
+            <span class="result-value" id="r-ex-status">—</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Ciphertext</span>
+            <span class="result-value" id="r-ex-cipher" style="max-width:200px; overflow:hidden; text-overflow:ellipsis;">—</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Pesan Rahasia</span>
+            <span class="result-value good" id="r-ex-plain" style="font-size:1rem; font-weight:700;">—</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Peak Pixel</span>
+            <span class="result-value" id="r-ex-peak">—</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Waktu Proses</span>
+            <span class="result-value good" id="r-ex-dur">—</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Timestamp</span>
+            <span class="result-value" id="r-ex-ts" style="font-size:0.72rem;">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 4: CHECK / ANALYSIS ===== -->
+<div class="panel" id="tab-stego-check">
+  <div class="section-header">
+    <span class="section-badge badge-red">Steganalisis</span>
+    <span class="section-title">Check — Deteksi Pesan Tersembunyi</span>
+  </div>
+
+  <div class="grid-2 uneven">
+    <!-- LEFT: INPUT -->
+    <div>
+      <div class="card">
+        <div class="card-title"><span class="dot dot-red"></span> Scan Gambar</div>
+        <div class="upload-zone" id="checkUploadZone">
+          <input type="file" id="checkImageFile" accept="image/*" onchange="previewImage('checkImageFile','checkPreview','checkUploadZone')" />
+          <div class="upload-icon">🔎</div>
+          <div class="upload-text">Upload gambar untuk di-scan</div>
+          <div class="upload-sub">Sistem akan mencari signature "STEG" & pola RDH</div>
+          <img class="upload-preview" id="checkPreview" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="background: var(--accent3); color: white;" id="checkBtn" onclick="runCheck()">
+        <span class="spinner" id="checkSpinner" style="border-top-color:#fff;"></span>
+        <span id="checkBtnText">🔎 Analisis Gambar</span>
+      </button>
+
+      <div class="alert alert-error" id="checkAlert">
+        <span>⚠</span> <span id="checkAlertMsg"></span>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div>
+      <div class="card">
+        <div class="card-title"><span class="dot dot-gray"></span> Status Analisis</div>
+        <div class="process-steps" id="checkSteps">
+          <div class="step-item"><div class="step-dot pending" id="cs1"></div><div class="step-text"><strong>Membaca pixel data</strong></div></div>
+          <div class="step-item"><div class="step-dot pending" id="cs2"></div><div class="step-text"><strong>Scanning Histogram Peak</strong> (0-255)</div></div>
+          <div class="step-item"><div class="step-dot pending" id="cs3"></div><div class="step-text"><strong>Mencari Signature Header</strong></div></div>
+        </div>
+      </div>
+
+      <div class="result-panel" id="checkFullResult">
+        <div class="card-title" style="margin-bottom:0.75rem;">
+          <span class="dot dot-red"></span> Hasil Diagnosa
+        </div>
+        
+        <div class="result-row">
+          <span class="result-label">Hidden Message?</span>
+          <span class="result-value" id="r-ch-found">—</span>
+        </div>
+        
+        <div class="result-row">
+          <span class="result-label">Confidence Level</span>
+          <span class="result-value" id="r-ch-conf">—</span>
+        </div>
+
+        <div class="result-row">
+          <span class="result-label">Detected Peak</span>
+          <span class="result-value" id="r-ch-peak">—</span>
+        </div>
+
+        <div class="result-row">
+          <span class="result-label">Detail Analisis</span>
+          <span class="result-value" id="r-ch-detail" style="font-size: 0.75rem; color: var(--text2);">—</span>
+        </div>
+
+        <div class="result-row">
+          <span class="result-label">Waktu Scan</span>
+          <span class="result-value good" id="r-ch-dur">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+</body>
+</html>
